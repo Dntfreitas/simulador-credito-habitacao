@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="pt-PT" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Crédito Habitação Completo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .custom-shadow {
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+        input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+    </style>
+</head>
+<body class="min-h-full flex flex-col text-slate-800">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 p-2.5 rounded-xl text-white shadow-md shadow-blue-100">
+                    <i data-lucide="home" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-900 tracking-tight">Simulador de Crédito Habitação</h1>
+                    <p class="text-xs text-slate-500 font-medium">Análise completa: Entrada, Impostos, Seguros e Taxa de Esforço</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs bg-slate-100 px-3 py-1.5 rounded-full text-slate-600 font-semibold">
+                <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+                Atualizado com regras IMT Jovem 2026
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Sidebar: Inputs Form -->
+            <section class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 custom-shadow flex flex-col gap-6">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="sliders" class="w-5 h-5 text-blue-600"></i>
+                        Parâmetros de Simulação
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-1">Insira os dados do imóvel e as suas condições financeiras.</p>
+                </div>
+
+                <div class="space-y-5">
+                    <!-- Valor do Imovel -->
+                    <div>
+                        <label for="valorImovel" class="block text-sm font-semibold text-slate-700 mb-1.5">Valor do Imóvel</label>
+                        <div class="relative rounded-lg shadow-sm">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span class="text-slate-400 font-medium text-sm">€</span>
+                            </div>
+                            <input type="number" id="valorImovel" value="340000" min="10000" step="5000" class="block w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm font-semibold transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Entrada -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label for="valorEntrada" class="block text-sm font-semibold text-slate-700">Entrada Própria</label>
+                            <span id="percentagemEntradaLabel" class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">10%</span>
+                        </div>
+                        <div class="grid grid-cols-12 gap-2">
+                            <div class="col-span-8 relative rounded-lg shadow-sm">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <span class="text-slate-400 font-medium text-sm">€</span>
+                                </div>
+                                <input type="number" id="valorEntrada" value="34000" min="0" step="1000" class="block w-full pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm font-semibold transition-all">
+                            </div>
+                            <div class="col-span-4 relative rounded-lg shadow-sm">
+                                <input type="number" id="percentagemEntradaInput" value="10" min="0" max="100" step="1" class="block w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm font-semibold transition-all text-center">
+                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                    <span class="text-slate-400 text-sm">%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
+                            <i data-lucide="info" class="w-3 h-3 text-slate-400 flex-shrink-0"></i>
+                            O Banco de Portugal exige um mínimo de 10% para habitação própria permanente.
+                        </p>
+                    </div>
+
+                    <!-- Tipo de Taxa -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Regime de Taxa</label>
+                        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                            <button type="button" id="btnTaxaVariavel" class="px-2 py-1.5 text-xs font-bold rounded-lg bg-white text-blue-700 shadow-sm transition-all">
+                                Variável
+                            </button>
+                            <button type="button" id="btnTaxaFixa" class="px-2 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/50 transition-all">
+                                Fixa
+                            </button>
+                            <button type="button" id="btnTaxaMista" class="px-2 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/50 transition-all">
+                                Mista
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Prazo & Inputs Dinâmicos de Juro -->
+                    <div class="space-y-4">
+                        <!-- Prazo (Sempre Visível) -->
+                        <div>
+                            <label for="prazoAnos" class="block text-sm font-semibold text-slate-700 mb-1.5">Prazo de Empréstimo</label>
+                            <div class="relative rounded-lg shadow-sm">
+                                <input type="number" id="prazoAnos" value="40" min="5" max="40" class="block w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm font-semibold transition-all">
+                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                    <span class="text-slate-400 text-xs font-semibold">Anos</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contentores Dinâmicos -->
+                        
+                        <!-- 1. Campos Taxa Variável -->
+                        <div id="camposTaxaVariavel" class="space-y-3 bg-slate-50 p-3.5 rounded-xl border border-slate-150">
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Configuração Variável</span>
+                            
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label for="tipoEuribor" class="block text-xs font-bold text-slate-600 mb-1">Indexante Euribor</label>
+                                    <select id="tipoEuribor" class="block w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-900 text-xs font-semibold transition-all">
+                                        <option value="6M" selected>Euribor 6 Meses</option>
+                                        <option value="12M">Euribor 12 Meses</option>
+                                        <option value="3M">Euribor 3 Meses</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="taxaEuribor" class="block text-xs font-bold text-slate-600 mb-1">Valor da Euribor</label>
+                                    <div class="relative rounded-lg shadow-sm">
+                                        <input type="number" id="taxaEuribor" value="2.536" min="-1" max="10" step="0.001" class="block w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-900 text-xs font-semibold transition-all">
+                                        <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
+                                            <span class="text-slate-400 text-[10px] font-semibold">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3 pt-1">
+                                <div>
+                                    <label for="taxaSpread" class="block text-xs font-bold text-slate-600 mb-1">Spread</label>
+                                    <div class="relative rounded-lg shadow-sm">
+                                        <input type="number" id="taxaSpread" value="1.350" min="0" max="10" step="0.01" class="block w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-900 text-xs font-semibold transition-all">
+                                        <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
+                                            <span class="text-slate-400 text-[10px] font-semibold">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="taegVariavel" class="block text-xs font-bold text-slate-600 mb-1">TAEG</label>
+                                    <div class="relative rounded-lg shadow-sm">
+                                        <input type="number" id="taegVariavel" value="4.5" min="0" max="20" step="0.1" class="block w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-900 text-xs font-semibold transition-all">
+                                        <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
+                                            <span class="text-slate-400 text-[10px] font-semibold">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. Campos Taxa Fixa -->
+                        <div id="camposTaxaFixa" class="hidden space-y-3.5 bg-slate-50 p-3.5 rounded-xl border border-slate-150">
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Configuração Fixo</span>
+                            
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label for="taxaBaseFixa" class="block text-xs font-bold text-slate-600 mb-1">Taxa Base</label>
+                                    <div class="relative rounded-lg shadow-sm">
+                                        <input type="number" id="taxaBaseFixa" value="3.9" min="0" max="15" step="0.001" class="block w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-900 text-xs font-semibold transition-all">
+                                        <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
+                                            <span class="text-slate-400 text-[10px] font-semibold">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="spreadBaseFixa" class="block text-xs font-bold text-slate-600 mb-1">Spread Base</label>
+                                    <div class="relative rounded-lg shadow-sm">
+                                        <input type="number" id="spreadBaseFixa" value="1.35" min="0" max="10" step="0.001" class="block w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-900 text-xs font-semibold transition-all">
+                                        <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
+                                            <span class="text-slate-400 text-[10px] font-semibold">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3 pt-1">
+                                <div>
+                                    <label for="tanFixa" class="block text-xs font-bold text-slate-600 mb-1">TAN</label>
+                                    <div class="relative rounded-lg shadow-sm">
+                                        <input type="number" id="tanFixa" value="5.25" min="0" max="20" step="0.001" class="block w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-900 text-xs font-semibold transition-all">
+                                        <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
+                                            <span class="text-slate-400 text-[10px] font-semibold">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="taegFixa" class="block text-xs font-bold text-slate-600 mb-1">TAEG</label>
+                                    <div class="relative rounded-lg shadow-sm">
+                                        <input type="number" id="taegFixa" value="5.9" min="0" max="20" step="0.1" class="block w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-slate-900 text-xs font-semibold transition-all">
+                                        <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
+                                            <span class="text-slate-400 text-[10px] font-semibold">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. Campos Taxa Mista -->
+                        <div id="camposTaxaMista" class="hidden space-y-4 bg-slate-50 p-3.5 rounded-xl border border-slate-150">
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Configuração Mista</span>
+                            
+                            <!-- Fase Fixa -->
+                            <div class="space-y-3 p-3 bg-white rounded-xl border border-slate-100">
+                                <span class="text-[10px] font-bold text-blue-600 uppercase tracking-wider block">Fase Fixa</span>
+                                
+                                <div>
+                                    <label for="prazoFixoMisto" class="block text-xs font-bold text-slate-600 mb-1">Anos Iniciais Fixos</label>
+                                    <div class="relative rounded-lg shadow-sm">
+                                        <input type="number" id="prazoFixoMisto" value="5" min="1" max="30" class="block w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 text-xs font-semibold transition-all">
+                                        <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
+                                            <span class="text-slate-400 text-[10px] font-semibold">Anos</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label for="taxaBaseMista" class="block text-xs font-bold text-slate-600 mb-1">Taxa Base Fixo</label>
+                                        <div class="relative rounded-lg shadow-sm">
+                                            <input type="number" id="taxaBaseMista" value="3.000" min="0" max="15" step="0.001" class="block w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 text-xs font-semibold transition-all">
+                                            <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
+                                                <span class="text-slate-400 text-[10px] font-semibold">%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label for="spreadBaseMista" class="block text-xs font-bold text-slate-600 mb-1">Spread Fixo</label>
+                                        <div class="relative rounded-lg shadow-sm">
+                                            <input type="number" id="spreadBaseMista" value="1.35" min="0" max="10" step="0.001" class="block w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 text-xs font-semibold transition-all">
+                                            <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
+                                                <span class="text-slate-400 text-[10px] font-semibold">%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3 pt-1">
+                                    <div>
+                                        <label for="tanMista" class="block text-xs font-bold text-slate-600 mb-1">TAN Fixa</label>
+                                        <div class="relative rounded-lg shadow-sm">
+                                            <input type="number" id="tanMista" value="4.350" min="0" max="20" step="0.001" class="block w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 text-xs font-semibold transition-all">
+                                            <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
+                                                <span class="text-slate-400 text-[10px] font-semibold">%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label for="taegMista" class="block text-xs font-bold text-slate-600 mb-1">TAEG Mista</label>
+                                        <div class="relative rounded-lg shadow-sm">
+                                            <input type="number" id="taegMista" value="5.0" min="0" max="20" step="0.1" class="block w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 text-xs font-semibold transition-all">
+                                            <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
+                                                <span class="text-slate-400 text-[10px] font-semibold">%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Fase Variável -->
+                            <div class="space-y-3 p-3 bg-white rounded-xl border border-slate-100">
+                                <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider block">Fase Variável Posterior</span>
+                                
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label for="euriborMisto" class="block text-xs font-bold text-slate-600 mb-1">Euribor Posterior</label>
+                                        <div class="relative rounded-lg shadow-sm">
+                                            <input type="number" id="euriborMisto" value="2.536" min="-1" max="10" step="0.01" class="block w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 text-xs font-semibold transition-all">
+                                            <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
+                                                <span class="text-slate-400 text-[10px] font-semibold">%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label for="spreadMisto" class="block text-xs font-bold text-slate-600 mb-1">Spread Posterior</label>
+                                        <div class="relative rounded-lg shadow-sm">
+                                            <input type="number" id="spreadMisto" value="1.350" min="0" max="5" step="0.05" class="block w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 text-xs font-semibold transition-all">
+                                            <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
+                                                <span class="text-slate-400 text-[10px] font-semibold">%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alertas de Limites de Idade/Prazo -->
+                    <div id="alertaLimitesBanco" class="hidden bg-amber-50 border border-amber-200 text-amber-800 p-3 rounded-xl text-[11px] font-medium leading-normal flex items-start gap-2">
+                        <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-600 flex-shrink-0 mt-0.5"></i>
+                        <span id="alertaLimitesTexto"></span>
+                    </div>
+
+                    <!-- Rendimentos & Despesas -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-150 space-y-4">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Taxa de Esforço</span>
+                        
+                        <div>
+                            <label for="idadeProponente" class="block text-xs font-bold text-slate-600 mb-1">Idade do Comprador</label>
+                            <div class="relative rounded-lg shadow-sm">
+                                <input type="number" id="idadeProponente" value="30" min="18" max="85" class="block w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-slate-900 text-xs font-semibold transition-all">
+                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                    <span class="text-slate-400 text-[10px] font-semibold">Anos</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label for="rendimentoMensal" class="block text-xs font-bold text-slate-600 mb-1">Rendimento Líquido Mensal</label>
+                            <div class="relative rounded-lg shadow-sm">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <span class="text-slate-400 font-semibold text-xs">€</span>
+                                </div>
+                                <input type="number" id="rendimentoMensal" value="2500" min="0" step="100" class="block w-full pl-7 pr-3 py-2 bg-white border border-slate-200 rounded-lg text-slate-900 text-xs font-semibold transition-all">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="outrasPrestacoes" class="block text-xs font-bold text-slate-600 mb-1">Outras Prestações (Créditos)</label>
+                            <div class="relative rounded-lg shadow-sm">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <span class="text-slate-400 font-semibold text-xs">€</span>
+                                </div>
+                                <input type="number" id="outrasPrestacoes" value="0" min="0" step="50" class="block w-full pl-7 pr-3 py-2 bg-white border border-slate-200 rounded-lg text-slate-900 text-xs font-semibold transition-all">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tipo Habitação & Isenções -->
+                    <div class="space-y-4 pt-1">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Tipo de Habitação</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" id="btnHPP" class="px-3 py-2 text-xs font-bold border border-blue-600 bg-blue-50 text-blue-700 rounded-xl transition-all shadow-sm">
+                                    Propria Permanente
+                                </button>
+                                <button type="button" id="btnHSec" class="px-3 py-2 text-xs font-bold border border-slate-200 bg-white text-slate-600 rounded-xl hover:bg-slate-50 transition-all">
+                                    Secundária / Outras
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Isenção Jovem IMT/IS -->
+                        <div id="containerIsencaoJovem" class="bg-gradient-to-br from-blue-50 to-indigo-50 p-4 rounded-xl border border-blue-100 transition-all">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" id="isencaoJovem" checked class="w-4 h-4 mt-0.5 text-blue-600 border-slate-300 rounded focus:ring-blue-500 transition-all">
+                                <div>
+                                    <label for="isencaoJovem" class="block text-xs font-bold text-blue-900 select-none cursor-pointer">
+                                        Beneficiar de Isenção Jovem (IMT/IS)
+                                    </label>
+                                    <p class="text-[10px] text-blue-700 mt-0.5 leading-relaxed">
+                                        Para compradores até aos 35 anos que adquirem a sua primeira habitação própria permanente (até 324.058€ isenção total; até 621.501€ isenção parcial).
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="lg:col-span-7 flex flex-col gap-6">
+                
+                <!-- Main KPI Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Mensalidade Total -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 custom-shadow flex flex-col justify-between">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Mensalidade Total</span>
+                            <span class="p-1 rounded bg-blue-50 text-blue-600"><i data-lucide="credit-card" class="w-4 h-4"></i></span>
+                        </div>
+                        <div>
+                            <h3 id="mensalidadeTotal" class="text-2xl font-black text-slate-900">0.00 €</h3>
+                            <p class="text-[10px] text-slate-400 mt-1">
+                                Prestação: <span id="valPrestacaoBase" class="font-bold">0.00 €</span> + Seguros: <span id="valSegurosBase" class="font-bold">0.00 €</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Taxa de Esforço -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 custom-shadow flex flex-col justify-between">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Taxa de Esforço</span>
+                            <span id="badgeEsforco" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700">Saudável</span>
+                        </div>
+                        <div>
+                            <h3 id="taxaEsforco" class="text-2xl font-black text-slate-900">0.0 %</h3>
+                            <div class="w-full bg-slate-100 rounded-full h-1.5 mt-2">
+                                <div id="barraEsforco" class="bg-emerald-500 h-1.5 rounded-full" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Custos Iniciais (Pronto a pagar) -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 custom-shadow flex flex-col justify-between">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Custos Iniciais</span>
+                            <span class="p-1 rounded bg-amber-50 text-amber-600"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+                        </div>
+                        <div>
+                            <h3 id="custosIniciaisTotal" class="text-2xl font-black text-slate-900">0.00 €</h3>
+                            <p class="text-[10px] text-slate-400 mt-1">
+                                Entrada: <span id="valEntradaRes" class="font-bold">0.00 €</span> + Impostos/Escritura: <span id="valImpostosRes" class="font-bold">0.00 €</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs: Graphics, Details, Taxes -->
+                <div class="bg-white rounded-2xl border border-slate-200 custom-shadow flex flex-col flex-grow">
+                    <div class="border-b border-slate-100 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+                        <nav class="flex gap-1" aria-label="Tabs">
+                            <button id="tabGraficoBtn" class="px-4 py-2 text-xs font-bold rounded-lg bg-slate-100 text-slate-900 transition-all">
+                                Gráfico do Empréstimo
+                            </button>
+                            <button id="tabImpostosBtn" class="px-4 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-all">
+                                Impostos Detalhados
+                            </button>
+                            <button id="tabPlanoBtn" class="px-4 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-all">
+                                Plano de Amortização
+                            </button>
+                        </nav>
+                        <div class="flex flex-wrap gap-2">
+                            <span id="valorFinanciadoBadge" class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl">
+                                Valor Financiado: <span id="valorFinanciado" class="text-slate-800 font-black">0.00 €</span>
+                            </span>
+                            <span class="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-xl">
+                                TAN: <span id="displayTAN" class="font-black">0.00%</span> | TAEG: <span id="displayTAEG" class="font-black">0.00%</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="p-6 flex-grow flex flex-col justify-center">
+                        
+                        <!-- TAB 1: Chart -->
+                        <div id="tabGrafico" class="block space-y-4">
+                            <div class="relative h-[280px] w-full flex items-center justify-center">
+                                <canvas id="chartAmortizacao"></canvas>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 text-center pt-2 border-t border-slate-100">
+                                <div>
+                                    <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">Capital Solicitado</span>
+                                    <span id="resCapital" class="text-sm font-black text-slate-700">0.00 €</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">Total de Juros</span>
+                                    <span id="resJuros" class="text-sm font-black text-blue-600">0.00 €</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">Total Pago ao Banco</span>
+                                    <span id="resTotalPago" class="text-sm font-black text-slate-800">0.00 €</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 2: Detailed Taxes -->
+                        <div id="tabImpostos" class="hidden space-y-4">
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-150 space-y-3">
+                                <div class="flex justify-between items-center text-sm font-semibold border-b border-slate-200 pb-2">
+                                    <span class="text-slate-700">Imposto Municipal sobre as Transmissões (IMT)</span>
+                                    <span id="imtValor" class="text-slate-900 font-bold">0.00 €</span>
+                                </div>
+                                <div class="flex justify-between items-center text-sm font-semibold border-b border-slate-200 pb-2">
+                                    <span class="text-slate-700">Imposto do Selo de Transmissão (0.8%)</span>
+                                    <span id="impostoSeloAquisicao" class="text-slate-900 font-bold">0.00 €</span>
+                                </div>
+                                <div class="flex justify-between items-center text-sm font-semibold border-b border-slate-200 pb-2">
+                                    <span class="text-slate-700">Imposto do Selo sobre Financiamento (0.6%)</span>
+                                    <span id="impostoSeloCredito" class="text-slate-900 font-bold">0.00 €</span>
+                                </div>
+                                <div class="flex justify-between items-center text-sm font-semibold pb-1">
+                                    <span class="text-slate-700">Escritura e Registos (Estimado)</span>
+                                    <span id="escrituraValor" class="text-slate-900 font-bold">800.00 €</span>
+                                </div>
+                            </div>
+
+                            <div id="alertIsencaoJovem" class="hidden bg-emerald-50 border border-emerald-150 p-3 rounded-lg flex items-start gap-2">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5"></i>
+                                <p class="text-[11px] text-emerald-800 leading-relaxed font-medium">
+                                    <strong>Benefício Jovem Ativo!</strong> Poupança total de <span id="poupancaJovem" class="font-bold">0.00 €</span> em impostos (IMT e Imposto do Selo de Transmissão) sob as regras de habitação própria para jovens.
+                                </p>
+                            </div>
+
+                            <div class="p-4 bg-amber-50 border border-amber-150 rounded-lg flex items-start gap-2.5">
+                                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5"></i>
+                                <p class="text-[11px] text-amber-800 leading-relaxed font-medium">
+                                    Estes impostos e custos iniciais têm de ser pagos no ato da escritura utilizando capitais próprios. O banco não financia este valor.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- TAB 3: Amortization Plan Table -->
+                        <div id="tabPlano" class="hidden flex-grow flex flex-col">
+                            <div class="overflow-x-auto max-h-[300px] border border-slate-150 rounded-lg">
+                                <table class="min-w-full divide-y divide-slate-150">
+                                    <thead class="bg-slate-50 sticky top-0">
+                                        <tr>
+                                            <th class="px-4 py-2 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">Ano</th>
+                                            <th class="px-4 py-2 text-right text-[10px] font-bold text-slate-500 uppercase tracking-wider">Prestação</th>
+                                            <th class="px-4 py-2 text-right text-[10px] font-bold text-slate-500 uppercase tracking-wider">Amortização</th>
+                                            <th class="px-4 py-2 text-right text-[10px] font-bold text-slate-500 uppercase tracking-wider">Juros</th>
+                                            <th class="px-4 py-2 text-right text-[10px] font-bold text-slate-500 uppercase tracking-wider">Seguros</th>
+                                            <th class="px-4 py-2 text-right text-[10px] font-bold text-slate-500 uppercase tracking-wider">Em Dívida</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="corpoTabelaAmortizacao" class="bg-white divide-y divide-slate-100 text-xs text-slate-700 font-medium">
+                                        <!-- Dinamicamente gerado -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p class="text-[10px] text-slate-400 mt-2 text-right font-medium">
+                                Nota: A tabela mostra uma agregação por ano dos pagamentos mensais.
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Comparador de Cenários de Taxa de Esforço -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 custom-shadow mt-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                                <i data-lucide="git-compare" class="w-4 h-4 text-blue-600"></i>
+                                Comparador de Cenários de Taxa de Esforço
+                            </h3>
+                            <p class="text-[10px] text-slate-500 mt-0.5">Guarde simulações para comparar taxas de esforço e mensalidades lado a lado.</p>
+                        </div>
+                        <button type="button" id="btnSalvarCenario" class="px-3 py-1.5 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-all flex items-center gap-1.5 shadow-sm">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            Guardar Cenário
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-150 rounded-lg">
+                        <table class="min-w-full divide-y divide-slate-150">
+                            <thead class="bg-slate-50">
+                                <tr>
+                                    <th class="px-3 py-2 text-left text-[10px] font-bold text-slate-500 uppercase">Cenário</th>
+                                    <th class="px-3 py-2 text-right text-[10px] font-bold text-slate-500 uppercase">Mensalidade</th>
+                                    <th class="px-3 py-2 text-right text-[10px] font-bold text-slate-500 uppercase">Taxa Esforço</th>
+                                    <th class="px-3 py-2 text-center text-[10px] font-bold text-slate-500 uppercase">Estado</th>
+                                    <th class="px-3 py-2 text-center text-[10px] font-bold text-slate-500 uppercase">Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="corpoTabelaCenarios" class="bg-white divide-y divide-slate-100 text-xs text-slate-700 font-semibold">
+                                <tr id="linhaVaziaCenarios">
+                                    <td colspan="5" class="px-4 py-4 text-center text-slate-400 font-medium text-xs">Nenhum cenário guardado. Clique em "Guardar Cenário" acima para comparar.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500 font-medium">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p>© 2026 Simulador de Crédito Habitação. Criado de acordo com a legislação em vigor em Portugal.</p>
+            <p>O simulador fornece apenas estimativas e não dispensa a consulta de propostas oficiais bancárias (FINE).</p>
+        </div>
+    </footer>
+
+    <!-- JS code -->
+    <script src="app.js"></script>
+</body>
+</html>
