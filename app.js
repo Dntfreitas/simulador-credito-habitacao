@@ -163,19 +163,19 @@ function calcularIMT(valor, tipo) {
     } else { // Habitação Secundária
         if (valor <= 104259) {
             taxa = 0.01;
-            parcelaDeducao = 1042.59;
+            parcelaDeducao = 0;
         } else if (valor <= 142618) {
             taxa = 0.02;
-            parcelaDeducao = 2085.18;
+            parcelaDeducao = 1042.59;
         } else if (valor <= 194458) {
             taxa = 0.05;
-            parcelaDeducao = 6363.72;
+            parcelaDeducao = 5321.13;
         } else if (valor <= 324058) {
             taxa = 0.07;
-            parcelaDeducao = 10252.88;
+            parcelaDeducao = 9210.29;
         } else if (valor <= 621501) {
             taxa = 0.08;
-            parcelaDeducao = 13493.46;
+            parcelaDeducao = 12450.87;
         } else if (valor <= 1128287) {
             taxa = 0.06;
             parcelaDeducao = 0;
@@ -495,15 +495,15 @@ function calcularTudo() {
 
 // Configuração e Atualização do Gráfico
 function atualizarGrafico(dadosAnuais, valorFinanciado) {
-    const labels = dadosAnuais.map(item => `Ano ${item.ano}`);
-    const dadosDivida = dadosAnuais.map(item => Math.round(item.saldoDevedor));
-    const dadosAmortizadoAcumulado = dadosAnuais.map((item, index) => {
+    const labels = ["Ano 0", ...dadosAnuais.map(item => `Ano ${item.ano}`)];
+    const dadosDivida = [Math.round(valorFinanciado), ...dadosAnuais.map(item => Math.round(item.saldoDevedor))];
+    const dadosAmortizadoAcumulado = [0, ...dadosAnuais.map((item, index) => {
         let soma = 0;
         for (let i = 0; i <= index; i++) {
             soma += dadosAnuais[i].amortizacao;
         }
         return Math.round(soma);
-    });
+    })];
 
     if (chartInstance) {
         chartInstance.destroy();
